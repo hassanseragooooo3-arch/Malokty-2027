@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>إلى ملوكتي — 2027</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 — إلى ملوكتي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-dark: #140509;
@@ -14,28 +14,25 @@
       --burgundy-deep: #2a0610;
       --gold: #e6c27a;
       --gold-bright: #ffd98e;
-      --cream: #f8efe2;
-      --ink: #3a121b;
+      --gold-soft: rgba(230, 194, 122, 0.25);
+      --cream: #fbf4ea;
+      --ink: #241016;
+      --rose: #b8334a;
+      --muted: #d7c3c9;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #2c0913 0%, var(--bg-dark) 70%);
-      color: var(--cream);
+    body {
       font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #3b0d19 0%, #17050a 58%, #0c0205 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* خلفية الفضاء والنجوم المتحركة من فوق لتحت */
-    #space-canvas {
+    canvas#sky {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -44,674 +41,449 @@
       pointer-events: none;
     }
 
-    #fireworks-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-    }
-    #fireworks-canvas.active {
-      opacity: 1;
-    }
-
-    .app {
+    .page {
       position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .screen {
-      position: absolute;
-      inset: 0;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 28px 18px 90px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 18px;
+      gap: 34px;
+    }
+
+    .card-dark {
+      background: rgba(34, 8, 15, 0.78);
+      border: 1px solid var(--gold-soft);
+      border-radius: 26px;
+      padding: 26px 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
       text-align: center;
-      opacity: 0;
-      transform: translateY(24px) scale(0.98);
-      pointer-events: none;
-      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .screen.active {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    /* المرحلة 1: العداد التنازلي */
-    .countdown-year {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(1.1rem, 3.5vw, 1.5rem);
-      letter-spacing: 6px;
+    .eyebrow {
       color: var(--gold);
-      margin-bottom: 10px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    h1, h2 { font-weight: 800; line-height: 1.3; }
+
+    .hero-title {
+      font-size: clamp(28px, 7vw, 40px);
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 20px;
     }
 
     .countdown-grid {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      direction: ltr;
-      margin: 10px 0 24px;
-    }
-
-    .time-box {
-      min-width: 68px;
-      padding: 12px 10px;
-      border-radius: 16px;
-      background: rgba(74, 14, 29, 0.45);
-      border: 1px solid rgba(230, 194, 122, 0.35);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .time-num {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(1.8rem, 6vw, 2.6rem);
-      font-weight: 700;
-      color: var(--gold-bright);
-      line-height: 1.1;
-    }
-
-    .time-label {
-      font-size: 0.72rem;
-      color: rgba(248, 239, 226, 0.75);
-      margin-top: 4px;
-    }
-
-    .countdown-quote {
-      max-width: 360px;
-      font-size: clamp(1rem, 3.8vw, 1.2rem);
-      line-height: 1.9;
-      color: var(--cream);
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
-    }
-
-    .preview-skip {
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(230, 194, 122, 0.25);
-      color: rgba(248, 239, 226, 0.65);
-      font-size: 0.72rem;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    /* المرحلة 2: Happy New Year */
-    .hny-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2.4rem, 9vw, 4rem);
-      color: var(--gold-bright);
-      text-shadow: 0 0 28px rgba(255, 217, 142, 0.45);
-      margin: 0;
-      letter-spacing: 2px;
-    }
-
-    .hny-name {
-      font-family: 'Amiri', serif;
-      font-size: clamp(2rem, 7.5vw, 3.1rem);
-      color: var(--cream);
-      margin-top: 8px;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-    }
-
-    /* المرحلة 3: الظرف */
-    .envelope-to {
-      font-family: 'Amiri', serif;
-      font-size: clamp(1.5rem, 5.5vw, 2rem);
-      color: var(--gold-bright);
       margin-bottom: 18px;
     }
 
-    .envelope-wrap {
-      position: relative;
-      width: min(310px, 82vw);
-      height: 200px;
-      cursor: pointer;
-      perspective: 900px;
+    .time-box {
+      background: rgba(16, 4, 8, 0.75);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 12px 6px;
     }
 
-    .envelope-body {
+    .time-num {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label { font-size: 11px; color: var(--muted); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f0d290, #c89b4b);
+      color: #1c070d;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-gold:active { transform: scale(0.96); }
+
+    .banner-2027 {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(230,194,122,0.18), rgba(184,51,74,0.22));
+      border: 1px solid rgba(230,194,122,0.45);
+      display: none;
+    }
+
+    .banner-2027.show { display: block; animation: fadeUp 0.7s ease; }
+
+    .banner-2027 .en {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 24px;
+      color: var(--gold);
+    }
+
+    .envelope-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .envelope {
       position: relative;
       width: 100%;
-      height: 100%;
-      border-radius: 14px;
-      background: linear-gradient(160deg, #681429, var(--burgundy-deep));
-      border: 1.5px solid rgba(230, 194, 122, 0.55);
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      max-width: 340px;
+      height: 210px;
+      background: linear-gradient(160deg, #5d1425, #3a0b17);
+      border: 1px solid rgba(230,194,122,0.5);
+      border-radius: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.5);
+      cursor: pointer;
       overflow: hidden;
     }
 
-    .envelope-flap {
+    .envelope::before {
+      content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 58%;
-      background: linear-gradient(180deg, #7c1831, #4a0e1d);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      transform-origin: top center;
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 3;
-      border-bottom: 1px solid rgba(230, 194, 122, 0.35);
+      inset: 0;
+      background:
+        linear-gradient(135deg, transparent 49%, rgba(230,194,122,0.25) 50%, transparent 51%),
+        linear-gradient(225deg, transparent 49%, rgba(230,194,122,0.25) 50%, transparent 51%);
+      pointer-events: none;
     }
 
-    .envelope-wrap.open .envelope-flap {
-      transform: rotateX(175deg);
-    }
-
-    .wax-seal {
+    .seal {
       position: absolute;
-      top: 52%;
       left: 50%;
+      top: 52%;
       transform: translate(-50%, -50%);
-      width: 58px;
-      height: 58px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ffe3a3, #c89b46 70%, #8f6722);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #3a121b;
-      font-size: 1.4rem;
-      z-index: 4;
-      transition: transform 0.4s ease, opacity 0.4s ease;
+      background: radial-gradient(circle at 30% 30%, #f5dc9f, #b58434);
+      color: #2b0912;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+      transition: transform 0.45s ease, opacity 0.45s ease;
     }
 
-    .envelope-wrap.open .wax-seal {
+    .envelope.opened .seal {
       transform: translate(-50%, -50%) scale(0.3);
       opacity: 0;
     }
 
-    .envelope-hint {
-      margin-top: 18px;
-      font-size: 0.95rem;
-      color: rgba(248, 239, 226, 0.82);
-    }
-
-    /* المرحلة 4: الجواب */
-    .letter-card {
-      position: relative;
-      width: min(440px, 92vw);
-      max-height: 78vh;
-      overflow-y: auto;
-      background: linear-gradient(180deg, #fcf6ec, var(--cream));
-      color: var(--ink);
-      border-radius: 22px;
-      padding: 34px 24px 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(230, 194, 122, 0.6);
-      text-align: center;
-    }
-
-    .ribbon {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      font-size: 1.5rem;
-      color: var(--burgundy);
-      opacity: 0.9;
-    }
-
-    .letter-heading {
-      font-family: 'Amiri', serif;
-      font-size: 1.4rem;
-      color: var(--burgundy);
-      margin-bottom: 14px;
-    }
-
-    .letter-line {
-      font-family: 'Amiri', serif;
-      font-size: clamp(1.12rem, 4.1vw, 1.32rem);
-      line-height: 1.95;
-      margin: 0 0 14px;
+    .reveal-stream {
+      display: none;
+      flex-direction: column;
+      gap: 34px;
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(18px);
       transition: opacity 0.7s ease, transform 0.7s ease;
     }
 
-    .letter-line.show {
+    .reveal-stream.open {
+      display: flex;
       opacity: 1;
       transform: translateY(0);
     }
 
-    .next-btn {
-      margin-top: 18px;
-      background: linear-gradient(135deg, var(--gold), #c89b46);
-      color: #2a0610;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 28px;
-      font-family: 'Cairo', sans-serif;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(230, 194, 122, 0.3);
-      opacity: 0;
-      transition: opacity 0.5s ease, transform 0.2s ease;
-    }
-    .next-btn.show {
-      opacity: 1;
-    }
-    .next-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* المرحلة 5: الذكريات (Polaroid على حبل زينة) */
-    .garland-wire {
-      width: min(520px, 95vw);
-      height: 28px;
-      border-bottom: 2px solid rgba(230, 194, 122, 0.45);
-      border-radius: 0 0 50% 50%;
-      margin-bottom: 14px;
+    .letter-card {
       position: relative;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 30px 22px 26px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      border: 1px solid rgba(184,51,74,0.22);
     }
 
-    .carousel-track {
+    .ribbon {
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      background: linear-gradient(135deg, #d63c56, #8f1d32);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 18px rgba(143,29,50,0.4);
+    }
+
+    .letter-title {
+      font-size: 21px;
+      color: #5b1123;
+      margin-bottom: 12px;
+    }
+
+    .letter-lines p {
+      font-size: 16px;
+      line-height: 1.95;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .letter-lines p.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gallery-section h2 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .gallery-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .string-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(230,194,122,0.55), transparent);
+      margin-bottom: -10px;
+    }
+
+    .polaroid-track {
       display: flex;
-      gap: 18px;
-      width: 100%;
+      gap: 16px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      padding: 18px 24px 26px;
+      padding: 18px 8px 22px;
       scrollbar-width: none;
     }
-    .carousel-track::-webkit-scrollbar {
-      display: none;
-    }
+
+    .polaroid-track::-webkit-scrollbar { display: none; }
 
     .polaroid {
-      flex: 0 0 min(260px, 72vw);
+      flex: 0 0 76%;
       scroll-snap-align: center;
-      background: var(--cream);
+      background: #fffaf2;
+      color: #261218;
       padding: 12px 12px 18px;
       border-radius: 10px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
-      position: relative;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.5);
       transform: rotate(var(--tilt, 0deg));
-    }
-
-    .pin {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--gold-bright);
-      box-shadow: 0 0 10px rgba(255, 217, 142, 0.9);
+      transition: transform 0.3s ease;
     }
 
     .polaroid img {
       width: 100%;
-      height: 310px;
+      aspect-ratio: 4 / 5;
       object-fit: cover;
-      border-radius: 5px;
+      border-radius: 6px;
       display: block;
-      background: #220910;
+      background: #2b0912;
     }
 
-    .polaroid-year {
-      font-family: 'Amiri', serif;
-      font-size: 1.45rem;
-      color: var(--ink);
-      margin-top: 10px;
+    .polaroid .cap {
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #5b1123;
     }
 
-    .swipe-hint {
-      font-size: 0.95rem;
-      color: var(--gold);
-      margin-top: 4px;
-    }
-
-    .memories-continue {
-      margin-top: 14px;
-      background: transparent;
-      border: 1px solid rgba(230, 194, 122, 0.65);
-      color: var(--gold-bright);
-      padding: 9px 24px;
-      border-radius: 999px;
-      font-family: 'Cairo', sans-serif;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* المرحلة 6: الختام التفاعلي */
-    .final-tag {
-      font-size: 0.78rem;
-      letter-spacing: 3px;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
-    .final-question {
-      font-family: 'Amiri', serif;
-      font-size: clamp(2rem, 7.5vw, 2.9rem);
-      color: var(--cream);
-      margin: 0 0 12px;
-    }
-
-    .tease-msg {
-      min-height: 34px;
-      font-size: 1rem;
-      color: var(--gold-bright);
-      margin-bottom: 22px;
-      transition: opacity 0.3s ease;
-    }
-
-    .buttons-arena {
+    .closing-card {
       position: relative;
-      width: min(360px, 92vw);
-      height: 150px;
+      min-height: 230px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
+      align-items: center;
       gap: 16px;
     }
 
+    .choices {
+      position: relative;
+      width: 100%;
+      min-height: 110px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
     .btn-yes {
-      background: linear-gradient(135deg, var(--gold-bright), #c89b46);
-      color: #2a0610;
+      background: linear-gradient(135deg, #e04863, #9e1f37);
+      color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 13px 34px;
-      font-family: 'Cairo', sans-serif;
+      padding: 12px 28px;
+      font-family: inherit;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 16px;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(230, 194, 122, 0.35);
-      z-index: 2;
+      transition: transform 0.25s ease;
+      box-shadow: 0 12px 28px rgba(158,31,55,0.45);
     }
 
     .btn-maybe {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255,255,255,0.12);
       color: var(--cream);
-      border: 1px solid rgba(248, 239, 226, 0.35);
+      border: 1px solid rgba(255,255,255,0.28);
       border-radius: 999px;
-      padding: 13px 28px;
-      font-family: 'Cairo', sans-serif;
+      padding: 11px 22px;
+      font-family: inherit;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 14px;
       cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
-      z-index: 2;
+      transition: transform 0.2s ease, opacity 0.25s ease;
     }
 
-    .ending-box {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      animation: fadeUp 0.8s ease forwards;
-    }
-    .ending-box.show {
-      display: flex;
-    }
-
-    .made-with-love {
-      font-size: 0.95rem;
+    .tease-text {
       color: var(--gold);
-      letter-spacing: 1px;
+      font-size: 14px;
+      min-height: 22px;
+      font-weight: 700;
     }
 
-    .welcome-text {
-      font-family: 'Amiri', serif;
-      font-size: clamp(1.5rem, 5.5vw, 2.1rem);
+    .final-note {
+      display: none;
+      margin-top: 8px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(230,194,122,0.14);
+      border: 1px solid rgba(230,194,122,0.45);
       color: var(--cream);
-      line-height: 1.7;
-      max-width: 360px;
+      line-height: 1.85;
     }
+
+    .final-note.show { display: block; animation: fadeUp 0.5s ease; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
-  <canvas id="space-canvas"></canvas>
-  <canvas id="fireworks-canvas"></canvas>
+  <canvas id="sky"></canvas>
 
-  <main class="app">
-    <!-- الشاشة 1: العداد التنازلي -->
-    <section id="screen-countdown" class="screen active">
-      <div class="countdown-year">2027</div>
+  <main class="page">
+    <section class="card-dark" id="top-stage">
+      <div class="eyebrow">2027 COUNTDOWN</div>
+      <h1 class="hero-title">سنة جديدة مع ملوكتي</h1>
+      <p class="hero-sub">العد التنازلي لبداية 2027 — وكل اللي بعدها مفتوح تحت بعضه</p>
+
       <div class="countdown-grid">
-        <div class="time-box"><div id="days" class="time-num">00</div><div class="time-label">DAYS</div></div>
-        <div class="time-box"><div id="hours" class="time-num">00</div><div class="time-label">HOURS</div></div>
-        <div class="time-box"><div id="minutes" class="time-num">00</div><div class="time-label">MINS</div></div>
-        <div class="time-box"><div id="seconds" class="time-num">00</div><div class="time-label">SECS</div></div>
+        <div class="time-box"><span class="time-num" id="days">00</span><span class="time-label">يوم</span></div>
+        <div class="time-box"><span class="time-num" id="hours">00</span><span class="time-label">ساعة</span></div>
+        <div class="time-box"><span class="time-num" id="minutes">00</span><span class="time-label">دقيقة</span></div>
+        <div class="time-box"><span class="time-num" id="seconds">00</span><span class="time-label">ثانية</span></div>
       </div>
-      <p class="countdown-quote">
-        لحظات وينتهي عام احببتك فيه ونبدأ عام جديد احبك فيه للأبد
-      </p>
-      <button id="skip-countdown" class="preview-skip" type="button">تجربة الانتقال</button>
-    </section>
 
-    <!-- الشاشة 2: الاحتفال -->
-    <section id="screen-celebration" class="screen">
-      <h1 class="hny-title">Happy New Year</h1>
-      <div class="hny-name">ملوكتي</div>
-    </section>
+      <button class="btn-gold" id="previewFireworksBtn" type="button">جرّب أجواء 2027 ✨</button>
 
-    <!-- الشاشة 3: الظرف -->
-    <section id="screen-envelope" class="screen">
-      <div class="envelope-to">إلى ملوكتي</div>
-      <div id="envelope" class="envelope-wrap" role="button" tabindex="0" aria-label="افتح الظرف">
-        <div class="envelope-flap"></div>
-        <div class="wax-seal">♡</div>
-        <div class="envelope-body"></div>
-      </div>
-      <div class="envelope-hint">دوس على الظرف</div>
-    </section>
-
-    <!-- الشاشة 4: الجواب -->
-    <section id="screen-letter" class="screen">
-      <div class="letter-card">
-        <div class="ribbon">🎀</div>
-        <div class="letter-heading">جواب</div>
-        <p class="letter-line">ملك♡</p>
-        <p class="letter-line">السنه دي جريت بسرعه ، بس احلي ما فيها انك كنتي فيها.</p>
-        <p class="letter-line">حابب اقولك شكرا علي كل خروجه وكل ضحكه وعلي كل مرا قولتيلي فيها ‹هتعدي› وعدت .</p>
-        <p class="letter-line">مش عارف اقولك ايه ولا ابدأ منين بس انا بحبك وعمري م هندم علي الحب الي فقلبي ليكي ولا علي كل لحظه حلوه او كل خناقه او كل حاجه حصلت معانا بس صدقيني لو الزمن رجع بيا هحبك برضو وهغير اي لحظه وحشه حصلت معانا بس مش مهم ، انا عايز اقولك اني بعشقك وبدعي ربنا اننا نكمل وتكوني من نصيبي وتفضلي جمبي لاخر يوم فعمري .</p>
-        <p class="letter-line">انا يمكن مش مخطط ل اي حاجه ف السنه دي بس الي انا متاكد منو انك هتكوني في كل واحده منهم.</p>
-        <button id="to-memories" class="next-btn" type="button">كمّلي للذكريات</button>
+      <div class="banner-2027" id="celebrationBanner">
+        <div class="en">Happy New Year, Malokty</div>
+        <p style="margin-top:6px;font-size:14px;color:#f7e8d0;">أجمل بداية لسنة جديدة معاكِ</p>
       </div>
     </section>
 
-    <!-- الشاشة 5: الذكريات -->
-    <section id="screen-memories" class="screen">
-      <div class="garland-wire"></div>
-      <div id="carousel" class="carousel-track">
-        <figure class="polaroid" style="--tilt: -2.5deg;">
-          <span class="pin"></span>
-          <img src="IMG-20261227-WA0036.jpg" alt="2022" />
-          <figcaption class="polaroid-year">2022♡</figcaption>
-        </figure>
-        <figure class="polaroid" style="--tilt: 2deg;">
-          <span class="pin"></span>
-          <img src="IMG-20261227-WA0034.jpg" alt="2023" />
-          <figcaption class="polaroid-year">2023♡</figcaption>
-        </figure>
-        <figure class="polaroid" style="--tilt: -1.8deg;">
-          <span class="pin"></span>
-          <img src="IMG-20261227-WA0029.jpg" alt="2024" />
-          <figcaption class="polaroid-year">2024♡</figcaption>
-        </figure>
-        <figure class="polaroid" style="--tilt: 2.4deg;">
-          <span class="pin"></span>
-          <img src="IMG-20261227-WA0035.jpg" alt="2025" />
-          <figcaption class="polaroid-year">2025♡</figcaption>
-        </figure>
-        <figure class="polaroid" style="--tilt: -1.5deg;">
-          <span class="pin"></span>
-          <img src="IMG-20261227-WA0019.jpg" alt="2026" />
-          <figcaption class="polaroid-year">2026♡</figcaption>
-        </figure>
+    <section class="card-dark envelope-wrap" id="envelope-stage">
+      <div class="eyebrow">OPEN WHEN READY</div>
+      <h2>دوسي على الظرف</h2>
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتح الظرف">
+        <div class="seal">افتحي</div>
       </div>
-      <div class="swipe-hint">اسحب وشوف الذكريات</div>
-      <button id="to-final" class="memories-continue" type="button">الخطوة الأخيرة</button>
+      <p class="hero-sub" style="margin-bottom:0;">لما يفتح، الجواب والصور والقفلة هيظهروا تحت بعض في نفس الصفحة</p>
     </section>
 
-    <!-- الشاشة 6: الختام التفاعلي -->
-    <section id="screen-final" class="screen">
-      <div id="final-prompt">
-        <div class="final-tag">ONE LAST THING</div>
-        <h2 class="final-question">نكمّل 2027 سوا؟</h2>
-        <div id="tease-msg" class="tease-msg"></div>
-        <div class="buttons-arena" id="arena">
-          <button id="btn-yes" class="btn-yes" type="button">أكيد</button>
-          <button id="btn-maybe" class="btn-maybe" type="button">هفكر</button>
+    <div class="reveal-stream" id="stream">
+      <section class="letter-card" id="letter-section">
+        <div class="ribbon">♡ 2027</div>
+        <h2 class="letter-title">إلى ملوكتي،</h2>
+        <div class="letter-lines" id="letterLines">
+          <p>كل سنة وأنتِ أجمل حاجة حصلت في أيامي، واللي فات كان مجرد تمهيد للي جاي.</p>
+          <p>في 2027 بتمنالك راحة بال، ضحكة ما تفارقش وشك، وأيام تشبه قلبك الطيب.</p>
+          <p>مهما عدّت السنين، هتفضلي دايماً الحكاية المفضلة اللي بحب أرجعلها.</p>
         </div>
-      </div>
+      </section>
 
-      <div id="ending-box" class="ending-box">
-        <div class="made-with-love">معمولة بحب ♡</div>
-        <div class="welcome-text">Welcome 2027 جاية.. ومستني أعيشها معاكي.</div>
-      </div>
-    </section>
+      <section class="gallery-section" id="gallery-section">
+        <h2>ذكرياتنا بالترتيب</h2>
+        <p class="gallery-hint">اسحبي الصور يمين وشمال</p>
+        <div class="string-line"></div>
+        <div class="polaroid-track">
+          <article class="polaroid" style="--tilt:-2deg;">
+            <img src="IMG-20261227-WA0036.jpg" alt="ذكرى 2022" loading="lazy" />
+            <div class="cap">2022 ♡</div>
+          </article>
+          <article class="polaroid" style="--tilt:1.8deg;">
+            <img src="IMG-20261227-WA0034.jpg" alt="ذكرى 2023" loading="lazy" />
+            <div class="cap">2023 ♡</div>
+          </article>
+          <article class="polaroid" style="--tilt:-1.5deg;">
+            <img src="IMG-20261227-WA0029.jpg" alt="ذكرى 2024" loading="lazy" />
+            <div class="cap">2024 ♡</div>
+          </article>
+          <article class="polaroid" style="--tilt:2.2deg;">
+            <img src="IMG-20261227-WA0035.jpg" alt="ذكرى 2025" loading="lazy" />
+            <div class="cap">2025 ♡</div>
+          </article>
+          <article class="polaroid" style="--tilt:-1deg;">
+            <img src="IMG-20261227-WA0019.jpg" alt="ذكرى 2026" loading="lazy" />
+            <div class="cap">2026 ♡</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card-dark closing-card" id="closing-section">
+        <div class="eyebrow">ONE LAST QUESTION</div>
+        <h2>مكملين سوا في 2027؟</h2>
+        <div class="choices" id="choicesBox">
+          <button class="btn-yes" id="yesBtn" type="button">أكيد ♡</button>
+          <button class="btn-maybe" id="maybeBtn" type="button">هفكر</button>
+        </div>
+        <div class="tease-text" id="teaseText"></div>
+        <div class="final-note" id="finalNote">
+          عرفت إنك هتختاريها ✨ كل سنة وأنتِ معايا يا ملوكتي.
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
-    // 1. خلفية النجوم المتحركة من فوق لتحت
-    const spaceCanvas = document.getElementById('space-canvas');
-    const sCtx = spaceCanvas.getContext('2d');
-    let stars = [];
-
-    function resizeCanvases() {
-      spaceCanvas.width = fireworksCanvas.width = window.innerWidth;
-      spaceCanvas.height = fireworksCanvas.height = window.innerHeight;
-    }
-
-    function initStars() {
-      stars = Array.from({ length: 110 }, () => ({
-        x: Math.random() * spaceCanvas.width,
-        y: Math.random() * spaceCanvas.height,
-        r: Math.random() * 1.8 + 0.4,
-        speed: Math.random() * 0.9 + 0.35,
-        alpha: Math.random() * 0.7 + 0.25
-      }));
-    }
-
-    function drawSpace() {
-      sCtx.clearRect(0, 0, spaceCanvas.width, spaceCanvas.height);
-      for (const st of stars) {
-        st.y += st.speed;
-        if (st.y > spaceCanvas.height) {
-          st.y = -4;
-          st.x = Math.random() * spaceCanvas.width;
-        }
-        sCtx.beginPath();
-        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        sCtx.fillStyle = `rgba(255, 224, 163, ${st.alpha})`;
-        sCtx.fill();
-      }
-      requestAnimationFrame(drawSpace);
-    }
-
-    // 2. الألعاب النارية
-    const fireworksCanvas = document.getElementById('fireworks-canvas');
-    const fCtx = fireworksCanvas.getContext('2d');
-    let sparks = [];
-    let fireworksRunning = false;
-
-    function spawnBurst() {
-      const cx = Math.random() * fireworksCanvas.width * 0.8 + fireworksCanvas.width * 0.1;
-      const cy = Math.random() * fireworksCanvas.height * 0.45 + 50;
-      const palette = ['#ffd98e', '#fff4d6', '#e6c27a', '#ff9db5'];
-      const color = palette[Math.floor(Math.random() * palette.length)];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36;
-        const speed = Math.random() * 3.8 + 1.2;
-        sparks.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1,
-          decay: Math.random() * 0.02 + 0.015,
-          color
-        });
-      }
-    }
-
-    function drawFireworks() {
-      if (!fireworksRunning) return;
-      fCtx.fillStyle = 'rgba(20, 5, 9, 0.18)';
-      fCtx.fillRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
-      if (Math.random() < 0.08) spawnBurst();
-
-      sparks = sparks.filter((p) => p.life > 0);
-      for (const p of sparks) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.life -= p.decay;
-        fCtx.globalAlpha = Math.max(p.life, 0);
-        fCtx.beginPath();
-        fCtx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
-        fCtx.fillStyle = p.color;
-        fCtx.fill();
-      }
-      fCtx.globalAlpha = 1;
-      requestAnimationFrame(drawFireworks);
-    }
-
-    // 3. التنقل بين الشاشات
-    const screens = {
-      countdown: document.getElementById('screen-countdown'),
-      celebration: document.getElementById('screen-celebration'),
-      envelope: document.getElementById('screen-envelope'),
-      letter: document.getElementById('screen-letter'),
-      memories: document.getElementById('screen-memories'),
-      final: document.getElementById('screen-final')
-    };
-
-    function showScreen(key) {
-      Object.values(screens).forEach((el) => el.classList.remove('active'));
-      screens[key].classList.add('active');
-    }
-
-    // العداد التنازلي لـ 2027
-    const targetDate = new Date('2027-01-01T00:00:00').getTime();
-    let triggeredCelebration = false;
-
-    function startCelebrationFlow() {
-      if (triggeredCelebration) return;
-      triggeredCelebration = true;
-      showScreen('celebration');
-      fireworksCanvas.classList.add('active');
-      fireworksRunning = true;
-      spawnBurst();
-      spawnBurst();
-      drawFireworks();
-
-      setTimeout(() => {
-        showScreen('envelope');
-      }, 3600);
-    }
+    const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const banner = document.getElementById('celebrationBanner');
 
     function updateCountdown() {
       const diff = targetDate - Date.now();
       if (diff <= 0) {
-        startCelebrationFlow();
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        banner.classList.add('show');
         return;
       }
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -723,82 +495,149 @@
       document.getElementById('minutes').textContent = String(m).padStart(2, '0');
       document.getElementById('seconds').textContent = String(s).padStart(2, '0');
     }
-
-    document.getElementById('skip-countdown').addEventListener('click', startCelebrationFlow);
-
-    // فتح الظرف وعرض الجواب
-    const envelope = document.getElementById('envelope');
-    envelope.addEventListener('click', () => {
-      if (envelope.classList.contains('open')) return;
-      envelope.classList.add('open');
-      setTimeout(() => {
-        showScreen('letter');
-        const lines = document.querySelectorAll('.letter-line');
-        const nextBtn = document.getElementById('to-memories');
-        lines.forEach((line, idx) => {
-          setTimeout(() => line.classList.add('show'), 450 * (idx + 1));
-        });
-        setTimeout(() => nextBtn.classList.add('show'), 450 * (lines.length + 1));
-      }, 850);
-    });
-
-    document.getElementById('to-memories').addEventListener('click', () => {
-      showScreen('memories');
-    });
-
-    document.getElementById('to-final').addEventListener('click', () => {
-      showScreen('final');
-    });
-
-    // المرحلة الأخيرة: زر "هفكر" ورسائله
-    const maybeBtn = document.getElementById('btn-maybe');
-    const teaseMsg = document.getElementById('tease-msg');
-    const teaseMessages = [
-      'مفيش تفكير في الموضوع ده',
-      'الزرار ده في إجازة رأس السنة',
-      'الإجابة التانية أسهل على فكرة',
-      'خلاص.. الزرار استقال'
-    ];
-    let maybeClicks = 0;
-
-    maybeBtn.addEventListener('click', () => {
-      const msg = teaseMessages[Math.min(maybeClicks, teaseMessages.length - 1)];
-      teaseMsg.textContent = msg;
-      maybeClicks++;
-
-      if (maybeClicks >= teaseMessages.length) {
-        maybeBtn.style.opacity = '0';
-        setTimeout(() => {
-          maybeBtn.style.display = 'none';
-        }, 350);
-        return;
-      }
-
-      const dx = (Math.random() > 0.5 ? 1 : -1) * (65 + Math.random() * 55);
-      const dy = (Math.random() - 0.5) * 90;
-      maybeBtn.style.transform = `translate(${dx}px, ${dy}px)`;
-    });
-
-    document.getElementById('btn-yes').addEventListener('click', () => {
-      document.getElementById('final-prompt').style.display = 'none';
-      document.getElementById('ending-box').classList.add('show');
-      fireworksCanvas.classList.add('active');
-      fireworksRunning = true;
-      spawnBurst();
-      spawnBurst();
-      drawFireworks();
-    });
-
-    window.addEventListener('resize', () => {
-      resizeCanvases();
-      initStars();
-    });
-
-    resizeCanvases();
-    initStars();
-    drawSpace();
     updateCountdown();
     setInterval(updateCountdown, 1000);
+
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let stars = [];
+
+    function resizeSky() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random() * 0.7 + 0.2
+      }));
+    }
+    resizeSky();
+    window.addEventListener('resize', resizeSky);
+
+    function spawnBurst(count = 3) {
+      for (let b = 0; b < count; b++) {
+        const cx = canvas.width * (0.2 + Math.random() * 0.6);
+        const cy = canvas.height * (0.15 + Math.random() * 0.35);
+        const palette = ['#f0d290', '#ff6b8b', '#ffe8b5', '#ffd1dc'];
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        for (let i = 0; i < 28; i++) {
+          const angle = (Math.PI * 2 * i) / 28;
+          const speed = Math.random() * 3.2 + 1.2;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color
+          });
+        }
+      }
+    }
+
+    function animateSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const st of stars) {
+        ctx.fillStyle = `rgba(251, 244, 234, ${st.a})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      particles = particles.filter(p => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha *= 0.965;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animateSky);
+    }
+    animateSky();
+
+    document.getElementById('previewFireworksBtn').addEventListener('click', () => {
+      banner.classList.add('show');
+      spawnBurst(4);
+    });
+
+    const envelope = document.getElementById('envelope');
+    const stream = document.getElementById('stream');
+    let openedOnce = false;
+
+    function openEnvelope() {
+      envelope.classList.add('opened');
+      stream.classList.add('open');
+      spawnBurst(3);
+
+      const lines = [...document.querySelectorAll('#letterLines p')];
+      lines.forEach((line, idx) => {
+        setTimeout(() => line.classList.add('visible'), 250 + idx * 450);
+      });
+
+      if (!openedOnce) {
+        openedOnce = true;
+        setTimeout(() => {
+          document.getElementById('letter-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 220);
+      }
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    envelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    const yesBtn = document.getElementById('yesBtn');
+    const maybeBtn = document.getElementById('maybeBtn');
+    const teaseText = document.getElementById('teaseText');
+    const finalNote = document.getElementById('finalNote');
+
+    const teases = [
+      'مفيش تفكير كتير، دوسي أكيد 😉',
+      'الزرار ده بيهرب لوحده 😂',
+      'خلاص قرب يختفي...'
+    ];
+    let dodgeCount = 0;
+
+    function dodgeMaybe() {
+      dodgeCount++;
+      const scaleYes = 1 + dodgeCount * 0.16;
+      yesBtn.style.transform = `scale(${Math.min(scaleYes, 1.55)})`;
+
+      if (dodgeCount <= teases.length) {
+        teaseText.textContent = teases[dodgeCount - 1];
+        const dx = (Math.random() > 0.5 ? 1 : -1) * (48 + dodgeCount * 14);
+        const dy = (Math.random() - 0.5) * 36;
+        maybeBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+      } else {
+        maybeBtn.style.opacity = '0';
+        maybeBtn.style.pointerEvents = 'none';
+        teaseText.textContent = 'الاختيار بقى واضح خلاص ♡';
+      }
+    }
+
+    maybeBtn.addEventListener('mouseenter', dodgeMaybe);
+    maybeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      dodgeMaybe();
+    });
+
+    yesBtn.addEventListener('click', () => {
+      maybeBtn.style.display = 'none';
+      teaseText.textContent = '';
+      finalNote.classList.add('show');
+      spawnBurst(5);
+    });
   </script>
 </body>
 </html>
