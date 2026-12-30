@@ -91,7 +91,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
     }
 
     .time-box {
@@ -130,11 +130,11 @@
     .btn-gold:active { transform: scale(0.96); }
 
     .banner-2027 {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 18px;
+      padding: 36px 18px;
+      border-radius: 26px;
       background: linear-gradient(135deg, rgba(230,194,122,0.18), rgba(184,51,74,0.22));
       border: 1px solid rgba(230,194,122,0.45);
+      text-align: center;
       display: none;
     }
 
@@ -143,16 +143,21 @@
     .banner-2027 .en {
       font-family: 'Playfair Display', serif;
       font-style: italic;
-      font-size: 24px;
+      font-size: clamp(26px, 7vw, 36px);
       color: var(--gold);
     }
 
     /* Envelope + Continuous Flow */
     .envelope-wrap {
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       gap: 14px;
+    }
+
+    .envelope-wrap.show {
+      display: flex;
+      animation: fadeUp 0.7s ease;
     }
 
     .envelope {
@@ -250,7 +255,8 @@
     .letter-lines p {
       font-size: 16px;
       line-height: 1.95;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      white-space: pre-line;
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 0.6s ease, transform 0.6s ease;
@@ -400,11 +406,11 @@
   <canvas id="sky"></canvas>
 
   <main class="page">
-    <!-- 1. Countdown + Fireworks -->
+    <!-- 1. Countdown -->
     <section class="card-dark" id="top-stage">
       <div class="eyebrow">2027 COUNTDOWN</div>
       <h1 class="hero-title">سنة جديدة مع ملوكتي</h1>
-      <p class="hero-sub">العد التنازلي لبداية 2027 — وكل اللي بعدها مفتوح تحت بعضه</p>
+      <p class="hero-sub">العد التنازلي لبداية 2027</p>
 
       <div class="countdown-grid">
         <div class="time-box"><span class="time-num" id="days">00</span><span class="time-label">يوم</span></div>
@@ -412,14 +418,12 @@
         <div class="time-box"><span class="time-num" id="minutes">00</span><span class="time-label">دقيقة</span></div>
         <div class="time-box"><span class="time-num" id="seconds">00</span><span class="time-label">ثانية</span></div>
       </div>
-
-      <button class="btn-gold" id="previewFireworksBtn" type="button">جرّب أجواء 2027 ✨</button>
-
-      <div class="banner-2027" id="celebrationBanner">
-        <div class="en">Happy New Year, Malokty</div>
-        <p style="margin-top:6px;font-size:14px;color:#f7e8d0;">أجمل بداية لسنة جديدة معاكِ</p>
-      </div>
     </section>
+
+    <!-- 1b. 4-second celebration message after countdown ends -->
+    <div class="banner-2027" id="celebrationBanner">
+      <div class="en">Happy New Year Malokty</div>
+    </div>
 
     <!-- 2. Envelope Trigger -->
     <section class="card-dark envelope-wrap" id="envelope-stage">
@@ -435,11 +439,12 @@
     <div class="reveal-stream" id="stream">
       <section class="letter-card" id="letter-section">
         <div class="ribbon">♡ 2027</div>
-        <h2 class="letter-title">إلى ملوكتي،</h2>
+        <h2 class="letter-title">ملك♡</h2>
         <div class="letter-lines" id="letterLines">
-          <p>كل سنة وأنتِ أجمل حاجة حصلت في أيامي، واللي فات كان مجرد تمهيد للي جاي.</p>
-          <p>في 2027 بتمنالك راحة بال، ضحكة ما تفارقش وشك، وأيام تشبه قلبك الطيب.</p>
-          <p>مهما عدّت السنين، هتفضلي دايماً الحكاية المفضلة اللي بحب أرجعلها.</p>
+          <p>السنه دي جريت بسرعه ، بس احلي ما فيها انك كنتي فيها.</p>
+          <p>حابب اقولك شكرا علي كل خروجه وكل ضحكه وعلي كل مرا قولتيلي فيها ‹هتعدي› وعدت .</p>
+          <p>مش عارف اقولك ايه ولا ابدأ منين بس انا بحبك وعمري م هندم علي الحب الي فقلبي ليكي ولا علي كل لحظه حلوه او كل خناقه او كل حاجه حصلت معانا بس صدقيني لو الزمن رجع بيا هحبك برضو وهغير اي لحظه وحشه حصلت معانا بس مش مهم ، انا عايز اقولك اني بعشقك وبدعي ربنا اننا نكمل وتكوني من نصيبي وتفضلي جمبي لاخر يوم فعمري .</p>
+          <p>انا يمكن مش مخطط ل اي حاجه ف السنه دي بس الي انا متاكد منو انك هتكوني في كل واحده منهم.</p>
         </div>
       </section>
 
@@ -489,7 +494,26 @@
   <script>
     // Countdown to Jan 1, 2027 00:00:00 local
     const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const topStage = document.getElementById('top-stage');
     const banner = document.getElementById('celebrationBanner');
+    const envelopeStage = document.getElementById('envelope-stage');
+    let countdownFinished = false;
+    let countdownInterval = null;
+
+    function startCelebrationSequence() {
+      if (countdownFinished) return;
+      countdownFinished = true;
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      topStage.style.display = 'none';
+      banner.classList.add('show');
+      spawnBurst(5);
+
+      setTimeout(() => {
+        banner.classList.remove('show');
+        envelopeStage.classList.add('show');
+      }, 4000);
+    }
 
     function updateCountdown() {
       const now = Date.now();
@@ -499,7 +523,7 @@
         document.getElementById('hours').textContent = '00';
         document.getElementById('minutes').textContent = '00';
         document.getElementById('seconds').textContent = '00';
-        banner.classList.add('show');
+        startCelebrationSequence();
         return;
       }
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -512,7 +536,7 @@
       document.getElementById('seconds').textContent = String(s).padStart(2, '0');
     }
     updateCountdown();
-    setInterval(updateCountdown, 1000);
+    countdownInterval = setInterval(updateCountdown, 1000);
 
     // Fireworks + stars canvas
     const canvas = document.getElementById('sky');
@@ -578,11 +602,6 @@
       requestAnimationFrame(animateSky);
     }
     animateSky();
-
-    document.getElementById('previewFireworksBtn').addEventListener('click', () => {
-      banner.classList.add('show');
-      spawnBurst(4);
-    });
 
     // Envelope opens continuous vertical flow
     const envelope = document.getElementById('envelope');
