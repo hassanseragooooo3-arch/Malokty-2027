@@ -194,8 +194,8 @@
       left: 50%;
       top: 52%;
       transform: translate(-50%, -50%);
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #f5dc9f, #b58434);
       color: #2b0912;
@@ -513,8 +513,11 @@
       }
     }
 
+    // محاولة تشغيل فورية أول ما الموقع يفتح
     window.addEventListener('DOMContentLoaded', startMusic);
     window.addEventListener('load', startMusic);
+
+    // تشغيل تلقائي عند أول لمسة / سحب / نقرة في أي مكان بالصفحة
     ['pointerdown', 'touchstart', 'click', 'keydown', 'scroll'].forEach(evt => {
       window.addEventListener(evt, () => {
         if (!unlocked && !userPaused) startMusic();
@@ -546,10 +549,14 @@
         banner.classList.add('show');
         return;
       }
-      document.getElementById('days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-      document.getElementById('hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
-      document.getElementById('minutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
-      document.getElementById('seconds').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById('days').textContent = String(d).padStart(2, '0');
+      document.getElementById('hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
