@@ -649,10 +649,7 @@
     loopSpace();
 
     // Countdown -> Celebration (4s) -> Envelope
-    const isTestMode = new URLSearchParams(window.location.search).get('test') === '1';
-    const targetDate = isTestMode
-      ? Date.now() - 1000
-      : new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
     const countdownScreen = document.getElementById('countdownScreen');
     const celebrationScreen = document.getElementById('celebrationScreen');
     const envelopeScreen = document.getElementById('envelopeScreen');
