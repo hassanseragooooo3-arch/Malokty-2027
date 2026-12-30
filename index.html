@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 — إلى ملوكتي</title>
+  <title>2027 — Malokty</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #140509;
-      --burgundy: #4a0e1d;
-      --burgundy-deep: #2a0610;
-      --gold: #e6c27a;
-      --gold-bright: #ffd98e;
-      --gold-soft: rgba(230, 194, 122, 0.25);
+      --bg-deep: #140509;
+      --bg-wine: #2b0912;
+      --wine-card: #3b0d19;
       --cream: #fbf4ea;
       --ink: #241016;
+      --gold: #e6c27a;
+      --gold-soft: rgba(230, 194, 122, 0.25);
       --rose: #b8334a;
       --muted: #d7c3c9;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html { scroll-behavior: smooth; }
 
     body {
@@ -70,7 +70,10 @@
       font-weight: 700;
     }
 
-    h1, h2 { font-weight: 800; line-height: 1.3; }
+    h1, h2 {
+      font-weight: 800;
+      line-height: 1.3;
+    }
 
     .hero-title {
       font-size: clamp(28px, 7vw, 40px);
@@ -106,7 +109,10 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .time-label { font-size: 11px; color: var(--muted); }
+    .time-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
 
     .btn-gold {
       background: linear-gradient(135deg, #f0d290, #c89b4b);
@@ -118,7 +124,7 @@
       font-weight: 800;
       font-size: 14px;
       cursor: pointer;
-      transition: transform 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn-gold:active { transform: scale(0.96); }
@@ -141,6 +147,7 @@
       color: var(--gold);
     }
 
+    /* Envelope + Continuous Flow */
     .envelope-wrap {
       display: flex;
       flex-direction: column;
@@ -159,6 +166,7 @@
       box-shadow: 0 20px 45px rgba(0,0,0,0.5);
       cursor: pointer;
       overflow: hidden;
+      transition: transform 0.35s ease;
     }
 
     .envelope::before {
@@ -194,6 +202,7 @@
       opacity: 0;
     }
 
+    /* Revealed continuous section directly beneath */
     .reveal-stream {
       display: none;
       flex-direction: column;
@@ -252,6 +261,7 @@
       transform: translateY(0);
     }
 
+    /* Polaroid string gallery */
     .gallery-section h2 {
       text-align: center;
       font-size: 22px;
@@ -311,6 +321,7 @@
       color: #5b1123;
     }
 
+    /* Interactive Closing */
     .closing-card {
       position: relative;
       min-height: 230px;
@@ -342,7 +353,7 @@
       font-weight: 800;
       font-size: 16px;
       cursor: pointer;
-      transition: transform 0.25s ease;
+      transition: transform 0.25s ease, padding 0.25s ease;
       box-shadow: 0 12px 28px rgba(158,31,55,0.45);
     }
 
@@ -389,6 +400,7 @@
   <canvas id="sky"></canvas>
 
   <main class="page">
+    <!-- 1. Countdown + Fireworks -->
     <section class="card-dark" id="top-stage">
       <div class="eyebrow">2027 COUNTDOWN</div>
       <h1 class="hero-title">سنة جديدة مع ملوكتي</h1>
@@ -409,6 +421,7 @@
       </div>
     </section>
 
+    <!-- 2. Envelope Trigger -->
     <section class="card-dark envelope-wrap" id="envelope-stage">
       <div class="eyebrow">OPEN WHEN READY</div>
       <h2>دوسي على الظرف</h2>
@@ -418,6 +431,7 @@
       <p class="hero-sub" style="margin-bottom:0;">لما يفتح، الجواب والصور والقفلة هيظهروا تحت بعض في نفس الصفحة</p>
     </section>
 
+    <!-- 3. Continuous Vertical Flow (Letter -> Polaroids -> Question -> Finale) -->
     <div class="reveal-stream" id="stream">
       <section class="letter-card" id="letter-section">
         <div class="ribbon">♡ 2027</div>
@@ -473,11 +487,13 @@
   </main>
 
   <script>
+    // Countdown to Jan 1, 2027 00:00:00 local
     const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
     const banner = document.getElementById('celebrationBanner');
 
     function updateCountdown() {
-      const diff = targetDate - Date.now();
+      const now = Date.now();
+      const diff = targetDate - now;
       if (diff <= 0) {
         document.getElementById('days').textContent = '00';
         document.getElementById('hours').textContent = '00';
@@ -498,6 +514,7 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
+    // Fireworks + stars canvas
     const canvas = document.getElementById('sky');
     const ctx = canvas.getContext('2d');
     let particles = [];
@@ -567,6 +584,7 @@
       spawnBurst(4);
     });
 
+    // Envelope opens continuous vertical flow
     const envelope = document.getElementById('envelope');
     const stream = document.getElementById('stream');
     let openedOnce = false;
@@ -597,6 +615,7 @@
       }
     });
 
+    // Interactive closing buttons
     const yesBtn = document.getElementById('yesBtn');
     const maybeBtn = document.getElementById('maybeBtn');
     const teaseText = document.getElementById('teaseText');
