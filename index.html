@@ -10,25 +10,20 @@
   <style>
     :root {
       --bg-dark: #140509;
-      --burgundy: #4a0e1d;
-      --burgundy-deep: #2a0610;
       --gold: #e6c27a;
-      --gold-bright: #ffd98e;
       --gold-soft: rgba(230, 194, 122, 0.25);
       --cream: #fbf4ea;
       --ink: #241016;
-      --rose: #b8334a;
       --muted: #d7c3c9;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Cairo', sans-serif;
       background: radial-gradient(circle at top, #3b0d19 0%, #17050a 58%, #0c0205 100%);
       color: var(--cream);
-      min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
     }
 
@@ -41,11 +36,20 @@
       pointer-events: none;
     }
 
-    .music-toggle {
+    .topbar {
       position: fixed;
-      top: 16px;
-      left: 16px;
+      top: 14px;
+      left: 14px;
+      right: 14px;
       z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .pill-btn {
+      pointer-events: auto;
       background: rgba(34, 8, 15, 0.88);
       color: var(--gold);
       border: 1px solid rgba(230, 194, 122, 0.5);
@@ -56,25 +60,38 @@
       font-size: 12px;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
     }
 
-    .page {
+    .stage-wrap {
       position: relative;
       z-index: 1;
+      min-height: 100dvh;
       max-width: 540px;
       margin: 0 auto;
-      padding: 28px 18px 90px;
+      padding: 72px 18px 36px;
       display: flex;
-      flex-direction: column;
-      gap: 34px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step {
+      display: none;
+      width: 100%;
+      animation: fadeStep 0.45s ease;
+    }
+
+    .step.active { display: block; }
+
+    @keyframes fadeStep {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .card-dark {
-      background: rgba(34, 8, 15, 0.78);
+      background: rgba(34, 8, 15, 0.82);
       border: 1px solid var(--gold-soft);
       border-radius: 26px;
-      padding: 26px 20px;
+      padding: 28px 20px;
       backdrop-filter: blur(10px);
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
       text-align: center;
@@ -82,35 +99,25 @@
 
     .eyebrow {
       color: var(--gold);
-      font-size: 13px;
+      font-size: 12px;
       letter-spacing: 1px;
       margin-bottom: 8px;
       font-weight: 700;
     }
 
     h1, h2 { font-weight: 800; line-height: 1.3; }
-
-    .hero-title {
-      font-size: clamp(28px, 7vw, 40px);
-      color: var(--cream);
-      margin-bottom: 8px;
-    }
-
-    .hero-sub {
-      color: var(--muted);
-      font-size: 15px;
-      margin-bottom: 20px;
-    }
+    .hero-title { font-size: clamp(28px, 7vw, 38px); margin-bottom: 8px; }
+    .hero-sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
 
     .countdown-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .time-box {
-      background: rgba(16, 4, 8, 0.75);
+      background: rgba(16, 4, 8, 0.78);
       border: 1px solid var(--gold-soft);
       border-radius: 16px;
       padding: 12px 6px;
@@ -126,6 +133,14 @@
 
     .time-label { font-size: 11px; color: var(--muted); }
 
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
     .btn-gold {
       background: linear-gradient(135deg, #f0d290, #c89b4b);
       color: #1c070d;
@@ -136,95 +151,46 @@
       font-weight: 800;
       font-size: 14px;
       cursor: pointer;
-      transition: transform 0.2s ease;
     }
 
-    .btn-gold:active { transform: scale(0.96); }
-
-    .banner-2027 {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(230,194,122,0.18), rgba(184,51,74,0.22));
-      border: 1px solid rgba(230,194,122,0.45);
-      display: none;
-    }
-
-    .banner-2027.show { display: block; animation: fadeUp 0.7s ease; }
-
-    .banner-2027 .en {
-      font-family: 'Playfair Display', serif;
-      font-style: italic;
-      font-size: 24px;
-      color: var(--gold);
-    }
-
-    .envelope-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: var(--cream);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
 
     .envelope {
       position: relative;
       width: 100%;
       max-width: 340px;
-      height: 210px;
+      height: 215px;
+      margin: 18px auto;
       background: linear-gradient(160deg, #5d1425, #3a0b17);
-      border: 1px solid rgba(230,194,122,0.5);
+      border: 1px solid rgba(230,194,122,0.55);
       border-radius: 18px;
       box-shadow: 0 20px 45px rgba(0,0,0,0.5);
       cursor: pointer;
-      overflow: hidden;
-    }
-
-    .envelope::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(135deg, transparent 49%, rgba(230,194,122,0.25) 50%, transparent 51%),
-        linear-gradient(225deg, transparent 49%, rgba(230,194,122,0.25) 50%, transparent 51%);
-      pointer-events: none;
+      display: grid;
+      place-items: center;
     }
 
     .seal {
-      position: absolute;
-      left: 50%;
-      top: 52%;
-      transform: translate(-50%, -50%);
-      width: 64px;
-      height: 64px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #f5dc9f, #b58434);
       color: #2b0912;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 14px;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
-      transition: transform 0.45s ease, opacity 0.45s ease;
-    }
-
-    .envelope.opened .seal {
-      transform: translate(-50%, -50%) scale(0.3);
-      opacity: 0;
-    }
-
-    .reveal-stream {
-      display: none;
-      flex-direction: column;
-      gap: 34px;
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-
-    .reveal-stream.open {
-      display: flex;
-      opacity: 1;
-      transform: translateY(0);
+      font-size: 15px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
     }
 
     .letter-card {
@@ -232,84 +198,45 @@
       background: var(--cream);
       color: var(--ink);
       border-radius: 24px;
-      padding: 30px 22px 26px;
+      padding: 34px 22px 26px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-      border: 1px solid rgba(184,51,74,0.22);
+      text-align: right;
     }
 
     .ribbon {
       position: absolute;
       top: -10px;
-      left: 20px;
+      right: 20px;
       background: linear-gradient(135deg, #d63c56, #8f1d32);
       color: #fff;
       font-size: 12px;
       font-weight: 800;
       padding: 6px 14px;
       border-radius: 999px;
-      box-shadow: 0 8px 18px rgba(143,29,50,0.4);
     }
 
-    .letter-title {
-      font-size: 21px;
-      color: #5b1123;
-      margin-bottom: 12px;
-    }
-
-    .letter-lines p {
-      font-size: 16px;
-      line-height: 1.95;
-      margin-bottom: 10px;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .letter-lines p.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .gallery-section h2 {
-      text-align: center;
-      font-size: 22px;
-      margin-bottom: 6px;
-    }
-
-    .gallery-hint {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    .string-line {
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(230,194,122,0.55), transparent);
-      margin-bottom: -10px;
-    }
+    .letter-title { font-size: 21px; color: #5b1123; margin-bottom: 12px; }
+    .letter-card p { font-size: 16px; line-height: 1.95; margin-bottom: 10px; }
 
     .polaroid-track {
       display: flex;
       gap: 16px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      padding: 18px 8px 22px;
+      padding: 16px 8px 20px;
       scrollbar-width: none;
     }
 
     .polaroid-track::-webkit-scrollbar { display: none; }
 
     .polaroid {
-      flex: 0 0 76%;
+      flex: 0 0 82%;
       scroll-snap-align: center;
       background: #fffaf2;
       color: #261218;
       padding: 12px 12px 18px;
       border-radius: 10px;
       box-shadow: 0 18px 36px rgba(0,0,0,0.5);
-      transform: rotate(var(--tilt, 0deg));
-      transition: transform 0.3s ease;
     }
 
     .polaroid img {
@@ -318,7 +245,6 @@
       object-fit: cover;
       border-radius: 6px;
       display: block;
-      background: #2b0912;
     }
 
     .polaroid .cap {
@@ -329,25 +255,15 @@
       color: #5b1123;
     }
 
-    .closing-card {
-      position: relative;
-      min-height: 230px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-    }
-
     .choices {
       position: relative;
-      width: 100%;
-      min-height: 110px;
+      min-height: 90px;
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
+      margin-top: 14px;
     }
 
     .btn-yes {
@@ -360,8 +276,6 @@
       font-weight: 800;
       font-size: 16px;
       cursor: pointer;
-      transition: transform 0.25s ease;
-      box-shadow: 0 12px 28px rgba(158,31,55,0.45);
     }
 
     .btn-maybe {
@@ -377,110 +291,101 @@
       transition: transform 0.2s ease, opacity 0.25s ease;
     }
 
-    .tease-text {
-      color: var(--gold);
-      font-size: 14px;
-      min-height: 22px;
-      font-weight: 700;
-    }
+    .tease-text { color: var(--gold); font-size: 14px; min-height: 22px; font-weight: 700; margin-top: 10px; }
 
     .final-note {
       display: none;
-      margin-top: 8px;
+      margin-top: 14px;
       padding: 18px;
       border-radius: 18px;
       background: rgba(230,194,122,0.14);
       border: 1px solid rgba(230,194,122,0.45);
-      color: var(--cream);
       line-height: 1.85;
     }
 
-    .final-note.show { display: block; animation: fadeUp 0.5s ease; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .final-note.show { display: block; }
   </style>
 </head>
 <body>
   <canvas id="sky"></canvas>
   <audio id="bgMusic" src="music.mp3" autoplay loop playsinline preload="auto"></audio>
-  <button class="music-toggle" id="musicToggle" type="button">♪ شغّلي الصوت</button>
 
-  <main class="page">
-    <section class="card-dark" id="top-stage">
-      <div class="eyebrow">2027 COUNTDOWN</div>
-      <h1 class="hero-title">سنة جديدة مع ملوكتي</h1>
-      <p class="hero-sub">العد التنازلي لبداية 2027 — وكل اللي بعدها مفتوح تحت بعضه</p>
+  <div class="topbar">
+    <button class="pill-btn" id="musicToggle" type="button">♪ شغّلي الصوت</button>
+    <button class="pill-btn" id="backBtn" type="button" style="display:none;">← رجوع</button>
+  </div>
 
-      <div class="countdown-grid">
-        <div class="time-box"><span class="time-num" id="days">00</span><span class="time-label">يوم</span></div>
-        <div class="time-box"><span class="time-num" id="hours">00</span><span class="time-label">ساعة</span></div>
-        <div class="time-box"><span class="time-num" id="minutes">00</span><span class="time-label">دقيقة</span></div>
-        <div class="time-box"><span class="time-num" id="seconds">00</span><span class="time-label">ثانية</span></div>
-      </div>
-
-      <button class="btn-gold" id="previewFireworksBtn" type="button">جرّب أجواء 2027 ✨</button>
-
-      <div class="banner-2027" id="celebrationBanner">
-        <div class="en">Happy New Year, Malokty</div>
-        <p style="margin-top:6px;font-size:14px;color:#f7e8d0;">أجمل بداية لسنة جديدة معاكِ</p>
+  <main class="stage-wrap">
+    <!-- مرحلة 1: العد التنازلي -->
+    <section class="step active" data-step="0">
+      <div class="card-dark">
+        <div class="eyebrow">2027 COUNTDOWN</div>
+        <h1 class="hero-title">سنة جديدة مع ملوكتي</h1>
+        <p class="hero-sub">العد التنازلي لبداية 2027</p>
+        <div class="countdown-grid">
+          <div class="time-box"><span class="time-num" id="days">00</span><span class="time-label">يوم</span></div>
+          <div class="time-box"><span class="time-num" id="hours">00</span><span class="time-label">ساعة</span></div>
+          <div class="time-box"><span class="time-num" id="minutes">00</span><span class="time-label">دقيقة</span></div>
+          <div class="time-box"><span class="time-num" id="seconds">00</span><span class="time-label">ثانية</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-ghost" id="fireworksBtn" type="button">ألعاب نارية ✨</button>
+          <button class="btn-gold" data-next="1" type="button">كمّلي للظرف</button>
+        </div>
       </div>
     </section>
 
-    <section class="card-dark envelope-wrap" id="envelope-stage">
-      <div class="eyebrow">OPEN WHEN READY</div>
-      <h2>دوسي على الظرف</h2>
-      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتح الظرف">
-        <div class="seal">افتحي</div>
+    <!-- مرحلة 2: الظرف -->
+    <section class="step" data-step="1">
+      <div class="card-dark">
+        <div class="eyebrow">OPEN WHEN READY</div>
+        <h2>دوسي على الظرف</h2>
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتح الظرف">
+          <div class="seal">افتحي</div>
+        </div>
+        <p class="hero-sub" style="margin-bottom:0;">هيفتحلك الجواب في شاشة لوحده</p>
       </div>
-      <p class="hero-sub" style="margin-bottom:0;">لما يفتح، الجواب والصور والقفلة هيظهروا تحت بعض في نفس الصفحة</p>
     </section>
 
-    <div class="reveal-stream" id="stream">
-      <section class="letter-card" id="letter-section">
+    <!-- مرحلة 3: الجواب -->
+    <section class="step" data-step="2">
+      <div class="letter-card">
         <div class="ribbon">♡ 2027</div>
         <h2 class="letter-title">إلى ملوكتي،</h2>
-        <div class="letter-lines" id="letterLines">
-          <p>كل سنة وأنتِ أجمل حاجة حصلت في أيامي، واللي فات كان مجرد تمهيد للي جاي.</p>
-          <p>في 2027 بتمنالك راحة بال، ضحكة ما تفارقش وشك، وأيام تشبه قلبك الطيب.</p>
-          <p>مهما عدّت السنين، هتفضلي دايماً الحكاية المفضلة اللي بحب أرجعلها.</p>
+        <p>كل سنة وأنتِ أجمل حاجة حصلت في أيامي، واللي فات كان مجرد تمهيد للي جاي.</p>
+        <p>في 2027 بتمنالك راحة بال، ضحكة ما تفارقش وشك، وأيام تشبه قلبك الطيب.</p>
+        <p>مهما عدّت السنين، هتفضلي دايماً الحكاية المفضلة اللي بحب أرجعلها.</p>
+        <div class="btn-row">
+          <button class="btn-gold" data-next="3" type="button">شوفي الصور ♡</button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="gallery-section" id="gallery-section">
+    <!-- مرحلة 4: الصور -->
+    <section class="step" data-step="3">
+      <div class="card-dark">
+        <div class="eyebrow">OUR MEMORIES</div>
         <h2>ذكرياتنا بالترتيب</h2>
-        <p class="gallery-hint">اسحبي الصور يمين وشمال</p>
-        <div class="string-line"></div>
+        <p class="hero-sub">اسحبي الصور يمين وشمال</p>
         <div class="polaroid-track">
-          <article class="polaroid" style="--tilt:-2deg;">
-            <img src="IMG-20261227-WA0036.jpg" alt="ذكرى 2022" loading="lazy" />
-            <div class="cap">2022 ♡</div>
-          </article>
-          <article class="polaroid" style="--tilt:1.8deg;">
-            <img src="IMG-20261227-WA0034.jpg" alt="ذكرى 2023" loading="lazy" />
-            <div class="cap">2023 ♡</div>
-          </article>
-          <article class="polaroid" style="--tilt:-1.5deg;">
-            <img src="IMG-20261227-WA0029.jpg" alt="ذكرى 2024" loading="lazy" />
-            <div class="cap">2024 ♡</div>
-          </article>
-          <article class="polaroid" style="--tilt:2.2deg;">
-            <img src="IMG-20261227-WA0035.jpg" alt="ذكرى 2025" loading="lazy" />
-            <div class="cap">2025 ♡</div>
-          </article>
-          <article class="polaroid" style="--tilt:-1deg;">
-            <img src="IMG-20261227-WA0019.jpg" alt="ذكرى 2026" loading="lazy" />
-            <div class="cap">2026 ♡</div>
-          </article>
+          <article class="polaroid"><img src="IMG-20261227-WA0036.jpg" alt="ذكرى 2022" loading="lazy" /><div class="cap">2022 ♡</div></article>
+          <article class="polaroid"><img src="IMG-20261227-WA0034.jpg" alt="ذكرى 2023" loading="lazy" /><div class="cap">2023 ♡</div></article>
+          <article class="polaroid"><img src="IMG-20261227-WA0029.jpg" alt="ذكرى 2024" loading="lazy" /><div class="cap">2024 ♡</div></article>
+          <article class="polaroid"><img src="IMG-20261227-WA0035.jpg" alt="ذكرى 2025" loading="lazy" /><div class="cap">2025 ♡</div></article>
+          <article class="polaroid"><img src="IMG-20261227-WA0019.jpg" alt="ذكرى 2026" loading="lazy" /><div class="cap">2026 ♡</div></article>
         </div>
-      </section>
+        <div class="btn-row">
+          <button class="btn-gold" data-next="4" type="button">السؤال الأخير</button>
+        </div>
+      </div>
+    </section>
 
-      <section class="card-dark closing-card" id="closing-section">
+    <!-- مرحلة 5: السؤال الأخير -->
+    <section class="step" data-step="4">
+      <div class="card-dark">
         <div class="eyebrow">ONE LAST QUESTION</div>
         <h2>مكملين سوا في 2027؟</h2>
-        <div class="choices" id="choicesBox">
+        <div class="choices">
           <button class="btn-yes" id="yesBtn" type="button">أكيد ♡</button>
           <button class="btn-maybe" id="maybeBtn" type="button">هفكر</button>
         </div>
@@ -488,8 +393,8 @@
         <div class="final-note" id="finalNote">
           عرفت إنك هتختاريها ✨ كل سنة وأنتِ معايا يا ملوكتي.
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -513,12 +418,8 @@
       }
     }
 
-    // محاولة تشغيل فورية أول ما الموقع يفتح
     window.addEventListener('DOMContentLoaded', startMusic);
-    window.addEventListener('load', startMusic);
-
-    // تشغيل تلقائي عند أول لمسة / سحب / نقرة في أي مكان بالصفحة
-    ['pointerdown', 'touchstart', 'click', 'keydown', 'scroll'].forEach(evt => {
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
       window.addEventListener(evt, () => {
         if (!unlocked && !userPaused) startMusic();
       }, { passive: true });
@@ -536,27 +437,36 @@
       }
     });
 
-    const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
-    const banner = document.getElementById('celebrationBanner');
+    const steps = [...document.querySelectorAll('.step')];
+    const backBtn = document.getElementById('backBtn');
+    let currentStep = 0;
 
+    function goToStep(index) {
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      steps.forEach((el, i) => el.classList.toggle('active', i === currentStep));
+      backBtn.style.display = currentStep === 0 ? 'none' : 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      startMusic();
+    }
+
+    document.querySelectorAll('[data-next]').forEach(btn => {
+      btn.addEventListener('click', () => goToStep(Number(btn.dataset.next)));
+    });
+
+    backBtn.addEventListener('click', () => goToStep(currentStep - 1));
+
+    document.getElementById('envelope').addEventListener('click', () => {
+      spawnBurst(3);
+      goToStep(2);
+    });
+
+    const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
     function updateCountdown() {
-      const diff = targetDate - Date.now();
-      if (diff <= 0) {
-        document.getElementById('days').textContent = '00';
-        document.getElementById('hours').textContent = '00';
-        document.getElementById('minutes').textContent = '00';
-        document.getElementById('seconds').textContent = '00';
-        banner.classList.add('show');
-        return;
-      }
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / (1000 * 60)) % 60);
-      const s = Math.floor((diff / 1000) % 60);
-      document.getElementById('days').textContent = String(d).padStart(2, '0');
-      document.getElementById('hours').textContent = String(h).padStart(2, '0');
-      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
-      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+      const diff = Math.max(0, targetDate - Date.now());
+      document.getElementById('days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
@@ -564,125 +474,55 @@
     const canvas = document.getElementById('sky');
     const ctx = canvas.getContext('2d');
     let particles = [];
-    let stars = [];
-
-    function resizeSky() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      stars = Array.from({ length: 55 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.6 + 0.4,
-        a: Math.random() * 0.7 + 0.2
-      }));
-    }
+    function resizeSky() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     resizeSky();
     window.addEventListener('resize', resizeSky);
 
     function spawnBurst(count = 3) {
       for (let b = 0; b < count; b++) {
         const cx = canvas.width * (0.2 + Math.random() * 0.6);
-        const cy = canvas.height * (0.15 + Math.random() * 0.35);
+        const cy = canvas.height * (0.2 + Math.random() * 0.35);
         const palette = ['#f0d290', '#ff6b8b', '#ffe8b5', '#ffd1dc'];
         const color = palette[Math.floor(Math.random() * palette.length)];
         for (let i = 0; i < 28; i++) {
           const angle = (Math.PI * 2 * i) / 28;
           const speed = Math.random() * 3.2 + 1.2;
-          particles.push({
-            x: cx, y: cy,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            alpha: 1,
-            color
-          });
+          particles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color });
         }
       }
     }
 
     function animateSky() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const st of stars) {
-        ctx.fillStyle = `rgba(251, 244, 234, ${st.a})`;
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
       particles = particles.filter(p => p.alpha > 0.02);
       for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.alpha *= 0.965;
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.alpha *= 0.965;
+        ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
       requestAnimationFrame(animateSky);
     }
     animateSky();
 
-    document.getElementById('previewFireworksBtn').addEventListener('click', () => {
-      banner.classList.add('show');
+    document.getElementById('fireworksBtn').addEventListener('click', () => {
       spawnBurst(4);
       startMusic();
-    });
-
-    const envelope = document.getElementById('envelope');
-    const stream = document.getElementById('stream');
-    let openedOnce = false;
-
-    function openEnvelope() {
-      envelope.classList.add('opened');
-      stream.classList.add('open');
-      spawnBurst(3);
-      startMusic();
-
-      const lines = [...document.querySelectorAll('#letterLines p')];
-      lines.forEach((line, idx) => {
-        setTimeout(() => line.classList.add('visible'), 250 + idx * 450);
-      });
-
-      if (!openedOnce) {
-        openedOnce = true;
-        setTimeout(() => {
-          document.getElementById('letter-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 220);
-      }
-    }
-
-    envelope.addEventListener('click', openEnvelope);
-    envelope.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openEnvelope();
-      }
     });
 
     const yesBtn = document.getElementById('yesBtn');
     const maybeBtn = document.getElementById('maybeBtn');
     const teaseText = document.getElementById('teaseText');
     const finalNote = document.getElementById('finalNote');
-
-    const teases = [
-      'مفيش تفكير كتير، دوسي أكيد 😉',
-      'الزرار ده بيهرب لوحده 😂',
-      'خلاص قرب يختفي...'
-    ];
+    const teases = ['مفيش تفكير كتير، دوسي أكيد 😉', 'الزرار ده بيهرب لوحده 😂', 'خلاص قرب يختفي...'];
     let dodgeCount = 0;
 
     function dodgeMaybe() {
       dodgeCount++;
-      const scaleYes = 1 + dodgeCount * 0.16;
-      yesBtn.style.transform = `scale(${Math.min(scaleYes, 1.55)})`;
-
+      yesBtn.style.transform = `scale(${Math.min(1 + dodgeCount * 0.16, 1.55)})`;
       if (dodgeCount <= teases.length) {
         teaseText.textContent = teases[dodgeCount - 1];
-        const dx = (Math.random() > 0.5 ? 1 : -1) * (48 + dodgeCount * 14);
-        const dy = (Math.random() - 0.5) * 36;
+        const dx = (Math.random() > 0.5 ? 1 : -1) * (45 + dodgeCount * 12);
+        const dy = (Math.random() - 0.5) * 32;
         maybeBtn.style.transform = `translate(${dx}px, ${dy}px)`;
       } else {
         maybeBtn.style.opacity = '0';
@@ -692,11 +532,7 @@
     }
 
     maybeBtn.addEventListener('mouseenter', dodgeMaybe);
-    maybeBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      dodgeMaybe();
-    });
-
+    maybeBtn.addEventListener('click', (e) => { e.preventDefault(); dodgeMaybe(); });
     yesBtn.addEventListener('click', () => {
       maybeBtn.style.display = 'none';
       teaseText.textContent = '';
