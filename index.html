@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 — Malokty</title>
+  <title>2027 — ملك</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #140509;
+      --bg-deep: #120408;
       --bg-wine: #2b0912;
-      --wine-card: #3b0d19;
       --cream: #fbf4ea;
       --ink: #241016;
       --gold: #e6c27a;
@@ -21,18 +20,17 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Cairo', sans-serif;
-      background: radial-gradient(circle at top, #3b0d19 0%, #17050a 58%, #0c0205 100%);
+      background: radial-gradient(circle at top, #3b0d19 0%, #17050a 58%, #0b0205 100%);
       color: var(--cream);
-      min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
     }
 
-    canvas#sky {
+    canvas#space {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -44,183 +42,205 @@
     .page {
       position: relative;
       z-index: 1;
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
-      padding: 28px 18px 90px;
+      padding: 28px 18px 96px;
       display: flex;
       flex-direction: column;
-      gap: 34px;
+      gap: 36px;
     }
 
-    .card-dark {
-      background: rgba(34, 8, 15, 0.78);
-      border: 1px solid var(--gold-soft);
-      border-radius: 26px;
-      padding: 26px 20px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    /* 1. Countdown Screen */
+    .countdown-screen {
+      min-height: calc(100dvh - 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
       text-align: center;
+      padding: 24px 8px;
     }
 
-    .eyebrow {
+    .year-gold {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(54px, 15vw, 76px);
       color: var(--gold);
+      letter-spacing: 3px;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .en-sub {
+      letter-spacing: 6px;
       font-size: 13px;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-
-    h1, h2 {
-      font-weight: 800;
-      line-height: 1.3;
-    }
-
-    .hero-title {
-      font-size: clamp(28px, 7vw, 40px);
-      color: var(--cream);
-      margin-bottom: 8px;
-    }
-
-    .hero-sub {
       color: var(--muted);
-      font-size: 15px;
-      margin-bottom: 20px;
+      margin-bottom: 10px;
     }
 
-    .countdown-grid {
+    .cd-title {
+      font-size: clamp(24px, 6.5vw, 32px);
+      font-weight: 800;
+      margin-bottom: 30px;
+    }
+
+    .cd-grid {
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 8px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(230, 194, 122, 0.25);
+      margin-bottom: 22px;
     }
 
-    .time-box {
-      background: rgba(16, 4, 8, 0.75);
-      border: 1px solid var(--gold-soft);
-      border-radius: 16px;
-      padding: 12px 6px;
+    .cd-box {
+      background: rgba(59, 13, 25, 0.72);
+      border: 1px solid rgba(230, 194, 122, 0.32);
+      border-radius: 14px;
+      padding: 14px 4px;
     }
 
-    .time-num {
+    .cd-num {
       display: block;
-      font-size: 24px;
+      font-size: clamp(24px, 6vw, 32px);
       font-weight: 800;
-      color: var(--gold);
+      color: var(--cream);
       font-variant-numeric: tabular-nums;
     }
 
-    .time-label {
-      font-size: 11px;
+    .cd-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cd-note {
+      font-size: 14px;
       color: var(--muted);
     }
 
-    .btn-gold {
-      background: linear-gradient(135deg, #f0d290, #c89b4b);
-      color: #1c070d;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 22px;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-gold:active { transform: scale(0.96); }
-
-    .banner-2027 {
-      padding: 36px 18px;
-      border-radius: 26px;
-      background: linear-gradient(135deg, rgba(230,194,122,0.18), rgba(184,51,74,0.22));
-      border: 1px solid rgba(230,194,122,0.45);
-      text-align: center;
+    /* 2. Celebration Screen (4s) */
+    .celebration-screen {
       display: none;
+      min-height: calc(100dvh - 64px);
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      animation: fadeUp 0.65s ease;
     }
 
-    .banner-2027.show { display: block; animation: fadeUp 0.7s ease; }
+    .celebration-screen.show { display: flex; }
 
-    .banner-2027 .en {
+    .hny-text {
       font-family: 'Playfair Display', serif;
-      font-style: italic;
+      font-size: clamp(36px, 9.5vw, 52px);
+      color: var(--cream);
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .hny-name {
       font-size: clamp(26px, 7vw, 36px);
+      font-weight: 800;
       color: var(--gold);
     }
 
-    /* Envelope + Continuous Flow */
-    .envelope-wrap {
+    /* 3. Envelope Screen */
+    .envelope-screen {
       display: none;
+      min-height: calc(100dvh - 64px);
       flex-direction: column;
+      justify-content: center;
       align-items: center;
-      gap: 14px;
+      gap: 18px;
+      text-align: center;
+      animation: fadeUp 0.65s ease;
     }
 
-    .envelope-wrap.show {
-      display: flex;
-      animation: fadeUp 0.7s ease;
+    .envelope-screen.show { display: flex; }
+    .envelope-screen.hidden-after-open { display: none; }
+
+    .envelope-to {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
     }
 
     .envelope {
       position: relative;
       width: 100%;
       max-width: 340px;
-      height: 210px;
-      background: linear-gradient(160deg, #5d1425, #3a0b17);
-      border: 1px solid rgba(230,194,122,0.5);
+      height: 215px;
+      background: linear-gradient(165deg, #631628, #3b0b17);
+      border: 1px solid rgba(230, 194, 122, 0.55);
       border-radius: 18px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.5);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
       cursor: pointer;
       overflow: hidden;
-      transition: transform 0.35s ease;
+      transition: transform 0.35s ease, opacity 0.45s ease;
     }
 
-    .envelope::before {
-      content: "";
+    .envelope-flap {
       position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(135deg, transparent 49%, rgba(230,194,122,0.25) 50%, transparent 51%),
-        linear-gradient(225deg, transparent 49%, rgba(230,194,122,0.25) 50%, transparent 51%);
-      pointer-events: none;
+      inset: 0 0 auto 0;
+      height: 56%;
+      background: linear-gradient(180deg, #741b30, #4d101f);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.55s ease;
+      border-bottom: 1px solid rgba(230, 194, 122, 0.35);
+    }
+
+    .envelope.opening .envelope-flap {
+      transform: rotateX(175deg);
     }
 
     .seal {
       position: absolute;
       left: 50%;
-      top: 52%;
+      top: 54%;
       transform: translate(-50%, -50%);
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #f5dc9f, #b58434);
+      background: radial-gradient(circle at 30% 30%, #f6dfaa, #b38132);
       color: #2b0912;
       display: grid;
       place-items: center;
       font-weight: 800;
       font-size: 14px;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
-      transition: transform 0.45s ease, opacity 0.45s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      z-index: 2;
     }
 
-    .envelope.opened .seal {
-      transform: translate(-50%, -50%) scale(0.3);
+    .envelope.opening .seal {
+      transform: translate(-50%, -50%) scale(0.2);
       opacity: 0;
     }
 
-    /* Revealed continuous section directly beneath */
-    .reveal-stream {
+    .envelope-hint {
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* 4. Continuous Flow (Letter -> Polaroids -> Question) */
+    .flow-stream {
       display: none;
       flex-direction: column;
-      gap: 34px;
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      gap: 44px;
+      animation: fadeUp 0.7s ease;
     }
 
-    .reveal-stream.open {
-      display: flex;
-      opacity: 1;
-      transform: translateY(0);
+    .flow-stream.open { display: flex; }
+
+    .letter-label {
+      text-align: center;
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     .letter-card {
@@ -228,9 +248,8 @@
       background: var(--cream);
       color: var(--ink);
       border-radius: 24px;
-      padding: 30px 22px 26px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-      border: 1px solid rgba(184,51,74,0.22);
+      padding: 32px 22px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
 
     .ribbon {
@@ -243,23 +262,21 @@
       font-weight: 800;
       padding: 6px 14px;
       border-radius: 999px;
-      box-shadow: 0 8px 18px rgba(143,29,50,0.4);
     }
 
     .letter-title {
-      font-size: 21px;
+      font-size: 22px;
       color: #5b1123;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .letter-lines p {
       font-size: 16px;
-      line-height: 1.95;
-      margin-bottom: 12px;
-      white-space: pre-line;
+      line-height: 2;
+      margin-bottom: 14px;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transform: translateY(10px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
 
     .letter-lines p.visible {
@@ -267,7 +284,7 @@
       transform: translateY(0);
     }
 
-    /* Polaroid string gallery */
+    /* String Polaroid Gallery */
     .gallery-section h2 {
       text-align: center;
       font-size: 22px;
@@ -278,36 +295,59 @@
       text-align: center;
       color: var(--muted);
       font-size: 13px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .string-line {
+    .string-wire {
+      position: relative;
+      height: 18px;
+      margin-bottom: -14px;
+    }
+
+    .string-wire::before {
+      content: "";
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 6px;
       height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(230,194,122,0.55), transparent);
-      margin-bottom: -10px;
+      background: linear-gradient(90deg, transparent, rgba(230, 194, 122, 0.65), transparent);
     }
 
     .polaroid-track {
       display: flex;
-      gap: 16px;
+      gap: 18px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      padding: 18px 8px 22px;
+      padding: 18px 10px 24px;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .polaroid-track::-webkit-scrollbar { display: none; }
 
     .polaroid {
-      flex: 0 0 76%;
+      position: relative;
+      flex: 0 0 80%;
       scroll-snap-align: center;
       background: #fffaf2;
       color: #261218;
-      padding: 12px 12px 18px;
+      padding: 14px 12px 18px;
       border-radius: 10px;
-      box-shadow: 0 18px 36px rgba(0,0,0,0.5);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
       transform: rotate(var(--tilt, 0deg));
-      transition: transform 0.3s ease;
+    }
+
+    .clip {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 12px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d7a86e, #8d5c2b);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     }
 
     .polaroid img {
@@ -327,20 +367,32 @@
       color: #5b1123;
     }
 
-    /* Interactive Closing */
+    /* One Last Thing */
     .closing-card {
-      position: relative;
-      min-height: 230px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
+      background: rgba(34, 8, 15, 0.82);
+      border: 1px solid var(--gold-soft);
+      border-radius: 26px;
+      padding: 30px 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .closing-card h2 {
+      font-size: 24px;
+      margin-bottom: 18px;
     }
 
     .choices {
       position: relative;
-      width: 100%;
       min-height: 110px;
       display: flex;
       justify-content: center;
@@ -350,23 +402,22 @@
     }
 
     .btn-yes {
-      background: linear-gradient(135deg, #e04863, #9e1f37);
-      color: #fff;
+      background: linear-gradient(135deg, #f0d290, #c89b4b);
+      color: #1e070e;
       border: none;
       border-radius: 999px;
-      padding: 12px 28px;
+      padding: 12px 30px;
       font-family: inherit;
       font-weight: 800;
       font-size: 16px;
       cursor: pointer;
-      transition: transform 0.25s ease, padding 0.25s ease;
-      box-shadow: 0 12px 28px rgba(158,31,55,0.45);
+      transition: transform 0.25s ease;
     }
 
     .btn-maybe {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255, 255, 255, 0.12);
       color: var(--cream);
-      border: 1px solid rgba(255,255,255,0.28);
+      border: 1px solid rgba(255, 255, 255, 0.26);
       border-radius: 999px;
       padding: 11px 22px;
       font-family: inherit;
@@ -376,254 +427,291 @@
       transition: transform 0.2s ease, opacity 0.25s ease;
     }
 
-    .tease-text {
+    .tease-msg {
+      margin-top: 12px;
+      min-height: 24px;
       color: var(--gold);
       font-size: 14px;
-      min-height: 22px;
       font-weight: 700;
     }
 
-    .final-note {
+    .final-box {
       display: none;
-      margin-top: 8px;
-      padding: 18px;
+      margin-top: 14px;
+      padding: 20px 16px;
       border-radius: 18px;
-      background: rgba(230,194,122,0.14);
-      border: 1px solid rgba(230,194,122,0.45);
-      color: var(--cream);
-      line-height: 1.85;
+      background: rgba(230, 194, 122, 0.14);
+      border: 1px solid rgba(230, 194, 122, 0.45);
+      line-height: 1.9;
     }
 
-    .final-note.show { display: block; animation: fadeUp 0.5s ease; }
+    .final-box.show {
+      display: block;
+      animation: fadeUp 0.55s ease;
+    }
+
+    .final-box .tag {
+      font-size: 12px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .final-box .en-end {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 24px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
-  <canvas id="sky"></canvas>
+  <canvas id="space"></canvas>
 
   <main class="page">
     <!-- 1. Countdown -->
-    <section class="card-dark" id="top-stage">
-      <div class="eyebrow">2027 COUNTDOWN</div>
-      <h1 class="hero-title">سنة جديدة مع ملوكتي</h1>
-      <p class="hero-sub">العد التنازلي لبداية 2027</p>
+    <section class="countdown-screen" id="countdownScreen">
+      <div class="year-gold">2027</div>
+      <div class="en-sub">NEW YEAR</div>
+      <h1 class="cd-title">العد التنازلي</h1>
 
-      <div class="countdown-grid">
-        <div class="time-box"><span class="time-num" id="days">00</span><span class="time-label">يوم</span></div>
-        <div class="time-box"><span class="time-num" id="hours">00</span><span class="time-label">ساعة</span></div>
-        <div class="time-box"><span class="time-num" id="minutes">00</span><span class="time-label">دقيقة</span></div>
-        <div class="time-box"><span class="time-num" id="seconds">00</span><span class="time-label">ثانية</span></div>
+      <div class="cd-grid">
+        <div class="cd-box"><span class="cd-num" id="days">00</span><span class="cd-lbl">يوم</span></div>
+        <div class="cd-box"><span class="cd-num" id="hours">00</span><span class="cd-lbl">ساعة</span></div>
+        <div class="cd-box"><span class="cd-num" id="minutes">00</span><span class="cd-lbl">دقيقة</span></div>
+        <div class="cd-box"><span class="cd-num" id="seconds">00</span><span class="cd-lbl">ثانية</span></div>
       </div>
+
+      <p class="cd-note">الهدية هتتفتح ليلة 31 ديسمبر الساعة 12</p>
     </section>
 
-    <!-- 1b. 4-second celebration message after countdown ends -->
-    <div class="banner-2027" id="celebrationBanner">
-      <div class="en">Happy New Year Malokty</div>
-    </div>
-
-    <!-- 2. Envelope Trigger -->
-    <section class="card-dark envelope-wrap" id="envelope-stage">
-      <div class="eyebrow">OPEN WHEN READY</div>
-      <h2>دوسي على الظرف</h2>
-      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتح الظرف">
-        <div class="seal">افتحي</div>
-      </div>
-      <p class="hero-sub" style="margin-bottom:0;">لما يفتح، الجواب والصور والقفلة هيظهروا تحت بعض في نفس الصفحة</p>
+    <!-- 2. Celebration (4 seconds) -->
+    <section class="celebration-screen" id="celebrationScreen">
+      <div class="hny-text">Happy New Year</div>
+      <div class="hny-name">ملك</div>
     </section>
 
-    <!-- 3. Continuous Vertical Flow (Letter -> Polaroids -> Question -> Finale) -->
-    <div class="reveal-stream" id="stream">
-      <section class="letter-card" id="letter-section">
-        <div class="ribbon">♡ 2027</div>
-        <h2 class="letter-title">ملك♡</h2>
-        <div class="letter-lines" id="letterLines">
-          <p>السنه دي جريت بسرعه ، بس احلي ما فيها انك كنتي فيها.</p>
-          <p>حابب اقولك شكرا علي كل خروجه وكل ضحكه وعلي كل مرا قولتيلي فيها ‹هتعدي› وعدت .</p>
-          <p>مش عارف اقولك ايه ولا ابدأ منين بس انا بحبك وعمري م هندم علي الحب الي فقلبي ليكي ولا علي كل لحظه حلوه او كل خناقه او كل حاجه حصلت معانا بس صدقيني لو الزمن رجع بيا هحبك برضو وهغير اي لحظه وحشه حصلت معانا بس مش مهم ، انا عايز اقولك اني بعشقك وبدعي ربنا اننا نكمل وتكوني من نصيبي وتفضلي جمبي لاخر يوم فعمري .</p>
-          <p>انا يمكن مش مخطط ل اي حاجه ف السنه دي بس الي انا متاكد منو انك هتكوني في كل واحده منهم.</p>
-        </div>
+    <!-- 3. Envelope -->
+    <section class="envelope-screen" id="envelopeScreen">
+      <div class="envelope-to">إلى ملك</div>
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="دوس على الظرف">
+        <div class="envelope-flap"></div>
+        <div class="seal">♡</div>
+      </div>
+      <div class="envelope-hint">دوس على الظرف</div>
+    </section>
+
+    <!-- 4. Letter -> Polaroid String Gallery -> One Last Thing -->
+    <div class="flow-stream" id="flowStream">
+      <section id="letterSection">
+        <div class="letter-label">جواب</div>
+        <article class="letter-card">
+          <div class="ribbon">♡ 2027</div>
+          <h2 class="letter-title">ملك♡</h2>
+          <div class="letter-lines" id="letterLines">
+            <p>السنه دي جريت بسرعه ، بس احلي ما فيها انك كنتي فيها.</p>
+            <p>حابب اقولك شكرا علي كل خروجه وكل ضحكه وعلي كل مرا قولتيلي فيها ‹هتعدي› وعدت .</p>
+            <p>مش عارف اقولك ايه ولا ابدأ منين بس انا بحبك وعمري م هندم علي الحب الي فقلبي ليكي ولا علي كل لحظه حلوه او كل خناقه او كل حاجه حصلت معانا بس صدقيني لو الزمن رجع بيا هحبك برضو وهغير اي لحظه وحشه حصلت معانا بس مش مهم ، انا عايز اقولك اني بعشقك وبدعي ربنا اننا نكمل وتكوني من نصيبي وتفضلي جمبي لاخر يوم فعمري .</p>
+            <p>انا يمكن مش مخطط ل اي حاجه ف السنه دي بس الي انا متاكد منو انك هتكوني في كل واحده منهم.</p>
+          </div>
+        </article>
       </section>
 
-      <section class="gallery-section" id="gallery-section">
-        <h2>ذكرياتنا بالترتيب</h2>
-        <p class="gallery-hint">اسحبي الصور يمين وشمال</p>
-        <div class="string-line"></div>
+      <section class="gallery-section" id="gallerySection">
+        <h2>ذكريات السنة</h2>
+        <p class="gallery-hint">اسحب وشوف باقي الصور</p>
+        <div class="string-wire"></div>
         <div class="polaroid-track">
           <article class="polaroid" style="--tilt:-2deg;">
+            <span class="clip"></span>
             <img src="IMG-20261227-WA0036.jpg" alt="ذكرى 2022" loading="lazy" />
             <div class="cap">2022 ♡</div>
           </article>
           <article class="polaroid" style="--tilt:1.8deg;">
+            <span class="clip"></span>
             <img src="IMG-20261227-WA0034.jpg" alt="ذكرى 2023" loading="lazy" />
             <div class="cap">2023 ♡</div>
           </article>
-          <article class="polaroid" style="--tilt:-1.5deg;">
+          <article class="polaroid" style="--tilt:-1.6deg;">
+            <span class="clip"></span>
             <img src="IMG-20261227-WA0029.jpg" alt="ذكرى 2024" loading="lazy" />
             <div class="cap">2024 ♡</div>
           </article>
-          <article class="polaroid" style="--tilt:2.2deg;">
+          <article class="polaroid" style="--tilt:2deg;">
+            <span class="clip"></span>
             <img src="IMG-20261227-WA0035.jpg" alt="ذكرى 2025" loading="lazy" />
             <div class="cap">2025 ♡</div>
           </article>
-          <article class="polaroid" style="--tilt:-1deg;">
+          <article class="polaroid" style="--tilt:-1.2deg;">
+            <span class="clip"></span>
             <img src="IMG-20261227-WA0019.jpg" alt="ذكرى 2026" loading="lazy" />
             <div class="cap">2026 ♡</div>
           </article>
         </div>
       </section>
 
-      <section class="card-dark closing-card" id="closing-section">
-        <div class="eyebrow">ONE LAST QUESTION</div>
-        <h2>مكملين سوا في 2027؟</h2>
-        <div class="choices" id="choicesBox">
-          <button class="btn-yes" id="yesBtn" type="button">أكيد ♡</button>
+      <section class="closing-card" id="closingSection">
+        <div class="eyebrow">ONE LAST THING</div>
+        <h2>نكمّل 2027 سوا؟</h2>
+        <div class="choices">
+          <button class="btn-yes" id="yesBtn" type="button">أكيد</button>
           <button class="btn-maybe" id="maybeBtn" type="button">هفكر</button>
         </div>
-        <div class="tease-text" id="teaseText"></div>
-        <div class="final-note" id="finalNote">
-          عرفت إنك هتختاريها ✨ كل سنة وأنتِ معايا يا ملوكتي.
+        <div class="tease-msg" id="teaseMsg"></div>
+        <div class="final-box" id="finalBox">
+          <div class="tag">معمولة بحب</div>
+          <div class="en-end">Welcome 2027</div>
+          <p>2027 جاية.. ومستني أعيشها معاكي.</p>
         </div>
       </section>
     </div>
   </main>
 
   <script>
-    // Countdown to Jan 1, 2027 00:00:00 local
+    // Falling space stars + fireworks canvas
+    const canvas = document.getElementById('space');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let sparks = [];
+    let fireworksActive = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        speed: Math.random() * 0.75 + 0.35,
+        alpha: Math.random() * 0.7 + 0.2
+      }));
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function burstFireworks(count = 4) {
+      for (let b = 0; b < count; b++) {
+        const cx = canvas.width * (0.18 + Math.random() * 0.64);
+        const cy = canvas.height * (0.14 + Math.random() * 0.34);
+        const colors = ['#f3d696', '#ff8da1', '#fff3d1', '#ffd6e0'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 32; i++) {
+          const a = (Math.PI * 2 * i) / 32;
+          const v = Math.random() * 3.4 + 1.1;
+          sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, alpha: 1, color });
+        }
+      }
+    }
+
+    let burstTimer = 0;
+    function loopSpace() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const s of stars) {
+        s.y += s.speed;
+        if (s.y > canvas.height) {
+          s.y = -4;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.fillStyle = `rgba(251, 244, 234, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (fireworksActive) {
+        burstTimer++;
+        if (burstTimer % 42 === 0) burstFireworks(2);
+      }
+
+      sparks = sparks.filter(p => p.alpha > 0.02);
+      for (const p of sparks) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha *= 0.966;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loopSpace);
+    }
+    loopSpace();
+
+    // Countdown -> Celebration (4s) -> Envelope
     const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
-    const topStage = document.getElementById('top-stage');
-    const banner = document.getElementById('celebrationBanner');
-    const envelopeStage = document.getElementById('envelope-stage');
-    let countdownFinished = false;
-    let countdownInterval = null;
+    const countdownScreen = document.getElementById('countdownScreen');
+    const celebrationScreen = document.getElementById('celebrationScreen');
+    const envelopeScreen = document.getElementById('envelopeScreen');
+    let finished = false;
+    let timerId = null;
 
-    function startCelebrationSequence() {
-      if (countdownFinished) return;
-      countdownFinished = true;
-      if (countdownInterval) clearInterval(countdownInterval);
+    function triggerAfterCountdown() {
+      if (finished) return;
+      finished = true;
+      if (timerId) clearInterval(timerId);
 
-      topStage.style.display = 'none';
-      banner.classList.add('show');
-      spawnBurst(5);
+      countdownScreen.style.display = 'none';
+      celebrationScreen.classList.add('show');
+      fireworksActive = true;
+      burstFireworks(5);
 
       setTimeout(() => {
-        banner.classList.remove('show');
-        envelopeStage.classList.add('show');
+        fireworksActive = false;
+        celebrationScreen.classList.remove('show');
+        envelopeScreen.classList.add('show');
       }, 4000);
     }
 
     function updateCountdown() {
-      const now = Date.now();
-      const diff = targetDate - now;
+      const diff = targetDate - Date.now();
       if (diff <= 0) {
         document.getElementById('days').textContent = '00';
         document.getElementById('hours').textContent = '00';
         document.getElementById('minutes').textContent = '00';
         document.getElementById('seconds').textContent = '00';
-        startCelebrationSequence();
+        triggerAfterCountdown();
         return;
       }
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / (1000 * 60)) % 60);
-      const s = Math.floor((diff / 1000) % 60);
-      document.getElementById('days').textContent = String(d).padStart(2, '0');
-      document.getElementById('hours').textContent = String(h).padStart(2, '0');
-      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
-      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+      document.getElementById('days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
     }
     updateCountdown();
-    countdownInterval = setInterval(updateCountdown, 1000);
+    timerId = setInterval(updateCountdown, 1000);
 
-    // Fireworks + stars canvas
-    const canvas = document.getElementById('sky');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    let stars = [];
-
-    function resizeSky() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      stars = Array.from({ length: 55 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.6 + 0.4,
-        a: Math.random() * 0.7 + 0.2
-      }));
-    }
-    resizeSky();
-    window.addEventListener('resize', resizeSky);
-
-    function spawnBurst(count = 3) {
-      for (let b = 0; b < count; b++) {
-        const cx = canvas.width * (0.2 + Math.random() * 0.6);
-        const cy = canvas.height * (0.15 + Math.random() * 0.35);
-        const palette = ['#f0d290', '#ff6b8b', '#ffe8b5', '#ffd1dc'];
-        const color = palette[Math.floor(Math.random() * palette.length)];
-        for (let i = 0; i < 28; i++) {
-          const angle = (Math.PI * 2 * i) / 28;
-          const speed = Math.random() * 3.2 + 1.2;
-          particles.push({
-            x: cx, y: cy,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            alpha: 1,
-            color
-          });
-        }
-      }
-    }
-
-    function animateSky() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const st of stars) {
-        ctx.fillStyle = `rgba(251, 244, 234, ${st.a})`;
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      particles = particles.filter(p => p.alpha > 0.02);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.alpha *= 0.965;
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      requestAnimationFrame(animateSky);
-    }
-    animateSky();
-
-    // Envelope opens continuous vertical flow
+    // Envelope -> Full-screen Letter -> Continuous Scroll
     const envelope = document.getElementById('envelope');
-    const stream = document.getElementById('stream');
-    let openedOnce = false;
+    const flowStream = document.getElementById('flowStream');
+    let opened = false;
 
     function openEnvelope() {
-      envelope.classList.add('opened');
-      stream.classList.add('open');
-      spawnBurst(3);
+      if (opened) return;
+      opened = true;
+      envelope.classList.add('opening');
+      burstFireworks(3);
 
-      const lines = [...document.querySelectorAll('#letterLines p')];
-      lines.forEach((line, idx) => {
-        setTimeout(() => line.classList.add('visible'), 250 + idx * 450);
-      });
+      setTimeout(() => {
+        envelopeScreen.classList.add('hidden-after-open');
+        flowStream.classList.add('open');
+        window.scrollTo({ top: 0, behavior: 'instant' });
 
-      if (!openedOnce) {
-        openedOnce = true;
-        setTimeout(() => {
-          document.getElementById('letter-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 220);
-      }
+        const lines = [...document.querySelectorAll('#letterLines p')];
+        lines.forEach((p, idx) => {
+          setTimeout(() => p.classList.add('visible'), 220 + idx * 550);
+        });
+      }, 520);
     }
 
     envelope.addEventListener('click', openEnvelope);
@@ -634,47 +722,45 @@
       }
     });
 
-    // Interactive closing buttons
+    // One Last Thing interactions
     const yesBtn = document.getElementById('yesBtn');
     const maybeBtn = document.getElementById('maybeBtn');
-    const teaseText = document.getElementById('teaseText');
-    const finalNote = document.getElementById('finalNote');
+    const teaseMsg = document.getElementById('teaseMsg');
+    const finalBox = document.getElementById('finalBox');
 
-    const teases = [
-      'مفيش تفكير كتير، دوسي أكيد 😉',
-      'الزرار ده بيهرب لوحده 😂',
-      'خلاص قرب يختفي...'
+    const maybeMessages = [
+      'مفيش تفكير في الموضوع ده',
+      'الزرار ده في إجازة رأس السنة',
+      'الإجابة التانية أسهل على فكرة',
+      'خلاص.. الزرار استقال'
     ];
-    let dodgeCount = 0;
+    let clicks = 0;
 
-    function dodgeMaybe() {
-      dodgeCount++;
-      const scaleYes = 1 + dodgeCount * 0.16;
-      yesBtn.style.transform = `scale(${Math.min(scaleYes, 1.55)})`;
+    maybeBtn.addEventListener('click', () => {
+      const msg = maybeMessages[Math.min(clicks, maybeMessages.length - 1)];
+      teaseMsg.textContent = msg;
+      clicks++;
 
-      if (dodgeCount <= teases.length) {
-        teaseText.textContent = teases[dodgeCount - 1];
-        const dx = (Math.random() > 0.5 ? 1 : -1) * (48 + dodgeCount * 14);
-        const dy = (Math.random() - 0.5) * 36;
+      const scale = Math.min(1 + clicks * 0.12, 1.45);
+      yesBtn.style.transform = `scale(${scale})`;
+
+      if (clicks < maybeMessages.length) {
+        const dx = (clicks % 2 === 0 ? -1 : 1) * (35 + clicks * 10);
+        const dy = (clicks % 3 === 0 ? -12 : 12);
         maybeBtn.style.transform = `translate(${dx}px, ${dy}px)`;
       } else {
         maybeBtn.style.opacity = '0';
         maybeBtn.style.pointerEvents = 'none';
-        teaseText.textContent = 'الاختيار بقى واضح خلاص ♡';
       }
-    }
-
-    maybeBtn.addEventListener('mouseenter', dodgeMaybe);
-    maybeBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      dodgeMaybe();
     });
 
     yesBtn.addEventListener('click', () => {
       maybeBtn.style.display = 'none';
-      teaseText.textContent = '';
-      finalNote.classList.add('show');
-      spawnBurst(5);
+      teaseMsg.textContent = '';
+      yesBtn.style.transform = 'scale(1.08)';
+      finalBox.classList.add('show');
+      fireworksActive = true;
+      burstFireworks(6);
     });
   </script>
 </body>
